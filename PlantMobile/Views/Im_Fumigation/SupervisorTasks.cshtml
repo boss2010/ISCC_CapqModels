@@ -1,0 +1,42 @@
+@model PlantMobile.Models.FumigationSupervisorTasksPageVm
+@{ ViewData["Title"] = Model.Title; var execution = Model.ActionFilter is 3 or 10; }
+<style>.ft{direction:rtl;max-width:1240px;margin:24px auto}.ft-card{border:1px solid #d8e6dd;border-radius:12px;padding:16px;margin:12px 0;background:#fff}.ft h2{color:#145a41}.ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.ft label{font-weight:600}.ft form{margin-top:14px}.ft .qty{font-size:1.05rem;font-weight:700;color:#145a41}</style>
+<main class="ft">
+ <h2>@Model.Title</h2><p>@Model.Description</p>
+ <form method="get" class="d-flex gap-2"><input class="form-control" name="searchText" value="@Model.SearchText" placeholder="ابحث برقم طلب الفحص أو اللوط"/><button class="btn btn-success">بحث</button></form>
+ @if (TempData["WorkflowSuccess"] is string success) { <div class="alert alert-success mt-3">@success</div> }
+ @if (TempData["WorkflowError"] is string error) { <div class="alert alert-danger mt-3">@error</div> }
+ @foreach(var task in Model.Tasks) {
+   <section class="ft-card"><div class="ft-grid"><div><label>طلب الفحص</label><div>@task.RequestNumber</div></div><div><label>رقم اللوط</label><div>@task.LotNumber</div></div><div><label>الميناء</label><div>@task.PortName</div></div><div><label>المستورد</label><div>@task.ImporterName</div></div><div><label>حالة المتابعة</label><div>@task.Status</div></div><div class="qty">المسند: @task.AssignedKg.ToString("0.###") كجم<br/>المتبقي: @task.RemainingKg.ToString("0.###") كجم</div></div>
+   @if (execution && task.CanRecord && task.RemainingKg > 0) { <form method="post" asp-action="SaveExecution"><input type="hidden" name="WorkflowKind" value="@Model.ActionFilter"/><input type="hidden" name="DistributionId" value="@task.DistributionId"/><input type="hidden" name="SubmissionToken" value="@Guid.NewGuid()"/><div class="ft-grid"><div><label>الكمية المنفذة بالكجم</label><input class="form-control" type="number" step="0.001" max="@task.RemainingKg" name="QuantityKg" required/></div>
+     @if(Model.ActionFilter==3){<div><label>تسجيل نتيجة الإعدام</label><input class="form-control" name="ResultText" required/></div><div><label>طريقة تنفيذ الإعدام</label><input class="form-control" name="ExecutionMethod" required/></div>}
+     @if(Model.ActionFilter==10){<div><label>الدولة المصدر إليها</label><select class="form-select" name="ExportCountryId" required><option value="">اختر</option>@foreach(var c in Model.Countries){<option value="@c.Id">@c.Name</option>}</select></div><div><label>تاريخ الشحن</label><input class="form-control" type="date" name="ShippingDate" required/></div><div><label>وسيلة الشحن</label><input class="form-control" name="ShippingMeans" required/></div><div><label>الشهادة الجمركية الصادرة</label><input class="form-control" name="ExportCustomsCertificate" required/></div><div><label>سبب إعادة التصدير</label><input class="form-control" name="Reason" value="@task.Reason" required/></div><div><label>الإجراءات</label><input class="form-control" name="Procedures" value="@task.Procedures" required/></div>}
+   </div><button class="btn btn-success mt-3" type="submit">حفظ التنفيذ</button></form> }
+   @if(!execution && task.CanRecord){<form method="post" asp-action="SaveInspection" class="mt-3"><input type="hidden" name="WorkflowKind" value="@Model.ActionFilter"/><input type="hidden" name="DistributionId" value="@task.DistributionId"/><div class="ft-grid"><div><label>نتيجة المعاينة</label><select class="form-select" name="InspectionStatus" required><option value="">اختر</option><option value="1">قبول</option><option value="2">رفض</option></select></div><div><label>سبب الرفض عند الرفض</label><input class="form-control" name="RejectionReason"/></div><div><label>ملاحظات المعاينة</label><input class="form-control" name="InspectionNotes"/></div></div><button class="btn btn-success mt-3" type="submit">حفظ نتيجة المعاينة</button></form>}
+   @if(!execution && task.CanRecord){<form method="post" asp-action="SaveResult" class="mt-3"><input type="hidden" name="WorkflowKind" value="@Model.ActionFilter"/><input type="hidden" name="DistributionId" value="@task.DistributionId"/><div class="ft-grid"><div><label>النتيجة النهائية</label><select class="form-select" name="ResultStatus" required><option value="">اختر</option><option value="1">@(Model.ActionFilter==2 ? "تم الانتهاء من التحفظ" : "تم الانتهاء من معالجة التطهير")</option>@if(Model.ActionFilter != 2){<option value="5">رفض المعالجة وإعادة معالجة التطهير</option>}<option value="8">تم الإعدام</option></select></div><div><label>النتيجة / ملاحظات</label><input class="form-control" name="ResultNotes"/></div><div><label>عدد البوالص</label><input class="form-control" type="number" min="0" name="PoliciesCount"/></div><div><label>الكمية المستلمة بالكجم</label><input class="form-control" type="number" step="0.001" min="0" name="ReceivedQuantity"/></div>@if(Model.ActionFilter != 2){<div><label>كمية المخلفات بالكجم</label><input class="form-control" type="number" step="0.001" min="0" name="WasteQuantity"/></div>}<div><label>سبب التحفظ</label><input class="form-control" name="ReservationReason"/></div></div><button class="btn btn-primary mt-3" type="submit">حفظ النتيجة النهائية</button></form>}
+   </section>
+ }
+ @if(!Model.Tasks.Any()){<div class="alert alert-secondary mt-3">لا توجد مهام مطابقة.</div>}
+ @if(!execution && Model.Tasks.Any(x => x.CanRecord)){
+ <section class="ft-card"><h4>إعادة التوزيع</h4><p>استخدم هذا الإجراء فقط بعد معاينة مقبولة للكمية المحددة.</p>
+ @foreach(var task in Model.Tasks.Where(x => x.CanRecord)){
+ <form method="post" asp-action="SaveResult" class="border-top pt-3 mt-3"><input type="hidden" name="WorkflowKind" value="@Model.ActionFilter"/><input type="hidden" name="DistributionId" value="@task.DistributionId"/><input type="hidden" name="ResultStatus" value="7"/><div><b>طلب @task.RequestNumber — لوط @task.LotNumber</b></div><div class="ft-grid mt-2"><div><label>الميناء</label><select class="form-select" name="TargetPortId" required><option value="">اختر</option>@foreach(var item in Model.Ports){<option value="@item.Id">@item.Name</option>}</select></div><div><label>المنفذ</label><select class="form-select" name="TargetOutletId" required><option value="">اختر</option>@foreach(var item in Model.Outlets){<option value="@item.Id">@item.Name</option>}</select></div><div><label>المشرف الجديد</label><select class="form-select" name="TargetSupervisorId" required><option value="">اختر</option>@foreach(var item in Model.Supervisors){<option value="@item.Id">@item.Name</option>}</select></div></div><button class="btn btn-warning mt-3" type="submit">حفظ إعادة التوزيع</button></form>}
+ </section>}
+ <section class="ft-card"><h4>ملاحظات الموزع</h4>@foreach(var task in Model.Tasks){<a class="btn btn-outline-primary btn-sm m-1" asp-action="Messages" asp-route-distributionId="@task.DistributionId">لوط @task.LotNumber</a>}</section>
+</main>
+<script>
+document.querySelectorAll('form[action$="SaveExecution"],form[action$="SaveInspection"],form[action$="SaveResult"]').forEach(function (form) {
+    form.enctype = 'multipart/form-data';
+    if (form.querySelector('input[name="Attachment"]')) return;
+    var label = document.createElement('label'); label.textContent = 'مرفق (اختياري)';
+    var input = document.createElement('input'); input.type = 'file'; input.name = 'Attachment'; input.className = 'form-control';
+    input.accept = '.pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx'; label.appendChild(input);
+    var button = form.querySelector('button[type="submit"]'); form.insertBefore(label, button);
+});
+document.querySelectorAll('a[href*="Messages?distributionId="]').forEach(function (link) {
+    var match = link.href.match(/[?&]distributionId=(\d+)/); if (!match) return;
+    fetch('@Url.Action("UnreadMessages")?distributionId=' + encodeURIComponent(match[1]), { credentials: 'same-origin' })
+        .then(function (response) { return response.ok ? response.json() : { count: 0 }; })
+        .then(function (data) { if (data.count > 0) { var badge = document.createElement('span'); badge.className = 'badge bg-danger ms-1'; badge.textContent = data.count; link.appendChild(badge); } });
+});
+</script>

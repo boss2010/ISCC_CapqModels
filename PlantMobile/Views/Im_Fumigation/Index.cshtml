@@ -1,0 +1,40 @@
+@model PlantMobile.Models.FumigationWorkflowPageVm
+@{
+    ViewData["Title"] = Model.Title;
+}
+<style>
+    .workflow-page{direction:rtl;max-width:1300px;margin:24px auto;padding:0 16px}.workflow-head{padding:20px;border-radius:14px;background:#f2f8f5;border:1px solid #d8e6dd;margin-bottom:16px}.workflow-head h2{color:#145a41;margin:0 0 8px}.workflow-head p{margin:0;color:#587064}.workflow-filter{display:flex;gap:10px;margin:14px 0}.workflow-filter input{flex:1;min-width:200px}.workflow-table{background:#fff}.workflow-table td,.workflow-table th{vertical-align:middle}.workflow-qty{white-space:nowrap}.workflow-lots{font-weight:700;color:#145a41}.workflow-empty{padding:32px;text-align:center;color:#65756d}
+</style>
+<main class="workflow-page">
+    <section class="workflow-head">
+        <h2>@Model.Title</h2>
+        <p>@Model.Description</p>
+    </section>
+    <form method="get" class="workflow-filter">
+        <input class="form-control" name="searchText" value="@Model.SearchText" placeholder="ابحث برقم طلب الفحص أو رقم الطلب" />
+        <button class="btn btn-success" type="submit">بحث</button>
+    </form>
+    @if (Model.Rows.Count == 0)
+    {
+        <section class="workflow-table workflow-empty">لا توجد طلبات مطابقة أو تعذر تحميل البيانات.</section>
+    }
+    else
+    {
+        <div class="table-responsive workflow-table">
+            <table class="table table-bordered table-hover mb-0">
+                <thead class="thead-light"><tr><th>طلب الفحص</th><th>اللوطات</th><th>إجمالي الكمية</th><th>الموزع</th><th>المتبقي</th><th>الميناء</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var remaining = Math.Max(row.WeightKg - row.DistributedKg, 0);
+                    <tr>
+                        <td>@row.RequestNumber</td><td class="workflow-lots">@row.Lots</td>
+                        <td class="workflow-qty">@row.WeightKg.ToString("0.###") كجم</td><td class="workflow-qty">@row.DistributedKg.ToString("0.###") كجم</td><td class="workflow-qty">@remaining.ToString("0.###") كجم</td>
+                        <td>@row.PortName</td><td>@row.Status</td><td>@(row.CreatedAt?.ToString("yyyy-MM-dd") ?? "")</td><td>@foreach(var lot in row.WorkflowLots){<a class="btn btn-sm btn-outline-success m-1" asp-action="Distribution" asp-route-fumigationId="@lot.FumigationId">توزيع لوط @lot.LotNumber</a>}</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</main>

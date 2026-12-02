@@ -1,0 +1,19 @@
+@model PlantMobile.Models.FumigationReportVm
+@{ ViewData["Title"] = Model.Title; }
+<style>
+ .workflow-report{direction:rtl;max-width:1440px;margin:24px auto;padding:0 16px}.report-head{background:#f2f8f5;border:1px solid #d8e6dd;border-radius:12px;padding:18px;margin-bottom:14px}.report-head h2{color:#145a41;margin:0}.report-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}.report-filter label{font-size:.85rem}.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.report-summary div{background:#fff;border:1px solid #dce5e0;border-radius:9px;padding:12px;text-align:center}.report-summary strong{display:block;color:#145a41;font-size:1.2rem}.report-error{padding:12px;background:#fff1f1;color:#9c2222;border-radius:8px;margin-bottom:12px}.report-table{font-size:.85rem;white-space:nowrap}.report-table td{vertical-align:middle}
+</style>
+<main class="workflow-report">
+ <section class="report-head"><h2>@Model.Title</h2></section>
+ <form method="get" class="report-filter">
+  <label>من<input class="form-control" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" /></label><label>إلى<input class="form-control" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" /></label>
+  <label>حسب التاريخ<select class="form-control" name="dateField"><option value="created" selected="@(Model.DateField=="created")">الإنشاء</option><option value="distributed" selected="@(Model.DateField=="distributed")">التوزيع</option><option value="result" selected="@(Model.DateField=="result")">آخر نتيجة</option></select></label>
+  <label>رقم الطلب<input class="form-control" name="requestNumber" value="@Model.RequestNumber" /></label><label>اللوط<input class="form-control" name="lot" value="@Model.Lot" /></label><label>المستورد<input class="form-control" name="importer" value="@Model.Importer" /></label><label>الحالة<input class="form-control" name="status" value="@Model.Status" /></label><label>الميناء<input class="form-control" name="port" value="@Model.Port" /></label><div class="d-flex align-items-end"><button class="btn btn-success" type="submit">عرض التقرير</button></div>
+ </form>
+ @if(!string.IsNullOrWhiteSpace(Model.Error)){<div class="report-error">@Model.Error</div>}
+ <section class="report-summary"><div><span>الإجمالي</span><strong>@Model.TotalKg.ToString("0.###") كجم</strong></div><div><span>المنفذ</span><strong>@Model.DoneKg.ToString("0.###") كجم</strong></div><div><span>المتبقي</span><strong>@Model.RemainingKg.ToString("0.###") كجم</strong></div></section>
+ <div class="table-responsive"><table class="table table-bordered table-hover report-table"><thead class="thead-light"><tr><th>طلب الفحص</th><th>اللوط</th><th>آخر حالة</th><th>تاريخ الحالة</th><th>المستورد</th><th>الصنف</th><th>المنشأ</th><th>الميناء</th><th>الإجمالي</th><th>الموزع</th><th>المنفذ</th><th>المتبقي</th><th>المشرف</th><th>الشهادة</th><th>الملاحظات</th><th>الموقف الحجري</th></tr></thead><tbody>
+ @foreach(var row in Model.Rows){<tr><td>@row.RequestNumber</td><td>@row.LotNumber</td><td>@row.LastStatus</td><td>@(row.LastStatusAt?.ToString("yyyy-MM-dd HH:mm"))</td><td>@row.ImporterName</td><td>@row.ItemName</td><td>@row.Origin</td><td>@row.PortName</td><td>@row.TotalKg.ToString("0.###")</td><td>@row.DistributedKg.ToString("0.###")</td><td>@row.DoneKg.ToString("0.###")</td><td>@row.RemainingKg.ToString("0.###")</td><td>@row.SupervisorName</td><td>@row.CustomsCertificate</td><td>@row.ResultNotes</td><td>@row.QuarantineStatus</td></tr>}
+ @if(Model.Rows.Count==0){<tr><td colspan="16" class="text-center text-muted py-4">لا توجد بيانات مطابقة.</td></tr>}
+ </tbody></table></div>
+</main>

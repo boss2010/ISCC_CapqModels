@@ -1,0 +1,16 @@
+@model PlantMobile.Models.FumigationReleasePrintVm
+@{ Layout = null; }
+<!doctype html>
+<html dir="rtl"><head><meta charset="utf-8"/><title>بيانات الصرف</title>
+<style>
+body{font-family:Tahoma,Arial;margin:32px;color:#222}.head{text-align:center;border-bottom:2px solid #174d38;padding-bottom:15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:25px}.cell{border:1px solid #aaa;padding:12px}.label{color:#406052;font-size:13px}.value{font-weight:bold;margin-top:5px}
+@@media print{button{display:none}body{margin:0}}
+</style></head><body>
+<button onclick="window.print()">طباعة</button>
+<section class="head"><h2>بيانات صرف طلب الفحص</h2><div>طلب الفحص: <b>@Model.RequestNumber</b> — اللوط: <b>@Model.LotNumber</b></div></section>
+<section class="grid">
+ <div class="cell"><div class="label">الصنف</div><div class="value">@Model.Item</div></div><div class="cell"><div class="label">المنشأ</div><div class="value">@Model.Origin</div></div>
+ <div class="cell"><div class="label">صاحب الشأن</div><div class="value">@Model.Stakeholder</div></div><div class="cell"><div class="label">الشهادة الجمركية</div><div class="value">@Model.Certificate</div></div>
+ <div class="cell"><div class="label">إجمالي كمية اللوط</div><div class="value">@Model.TotalKg.ToString("0.###") كجم</div></div><div class="cell"><div class="label">إجمالي المنصرف</div><div class="value">@Model.ReleasedKg.ToString("0.###") كجم</div></div>
+ <div class="cell"><div class="label">المتبقي بعد الصرف</div><div class="value">@Model.RemainingKg.ToString("0.###") كجم</div></div><div class="cell"><div class="label">آخر تاريخ صرف</div><div class="value">@(Model.ReleasedAt?.ToString("yyyy-MM-dd HH:mm"))</div></div>
+</section></body></html>

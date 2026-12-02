@@ -1,0 +1,8 @@
+@model PlantMobile.Models.FumigationMessagesPageVm
+@{ ViewData["Title"]="ملاحظات الموزع"; }
+<style>.fm{direction:rtl;max-width:900px;margin:24px auto}.fm .message{border:1px solid #d9e5de;border-radius:10px;padding:12px;margin:10px 0;background:#fff}.fm .meta{color:#5d7165;font-size:.9rem}.fm label{font-weight:600}</style>
+<main class="fm"><h2>ملاحظات الموزع</h2><p>طلب الفحص: <b>@Model.RequestNumber</b> — اللوط: <b>@Model.LotNumber</b></p>
+@if(TempData["WorkflowSuccess"] is string success){<div class="alert alert-success">@success</div>}@if(TempData["WorkflowError"] is string error){<div class="alert alert-danger">@error</div>}
+@foreach(var item in Model.Messages){<section class="message"><div class="meta"><b>@item.Sender</b> — @(item.CreatedAt?.ToString("yyyy-MM-dd HH:mm"))</div><div>@item.Text</div>@foreach(var path in item.Attachments){<a class="btn btn-sm btn-outline-primary mt-2" asp-action="OpenAttachment" asp-route-fumigationId="@Model.FumigationId" asp-route-path="@path" target="_blank">فتح مرفق الرسالة</a>}</section>}
+@if(!Model.Messages.Any()){<div class="alert alert-secondary">لا توجد ملاحظات مرسلة.</div>}
+<section class="message"><h4>ملاحظة جديدة</h4><form method="post" asp-action="SendMessage" enctype="multipart/form-data"><input type="hidden" name="DistributionId" value="@Model.DistributionId"/><label class="w-100">الملاحظة<textarea class="form-control" name="MessageText" maxlength="2000"></textarea></label><label class="w-100 mt-2">مرفق اختياري<input class="form-control" type="file" name="Attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"/></label><button class="btn btn-success mt-3">إرسال</button></form></section></main>
